@@ -40,12 +40,33 @@
 
         {% if post.collection == 'teaching' %}
           <p> {{ post.type }}, <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
+        {% elsif post.collection == 'publications' and post.status == 'under_review' %}
+          <p>Under review{% if post.venue %} at <i>{{ post.venue }}</i>{% endif %}, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
+        {% elsif post.collection == 'publications' and post.status == 'preprint' %}
+          <p>Preprint, <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
         {% elsif post.collection == 'publications' %}
           <p>Published in <i>{{ post.venue }}</i>, {{ post.date | default: "1900-01-01" | date: "%Y" }} </p>
         {% elsif post.date %}
          <p class="page__date"><strong><i class="fa fa-fw fa-calendar" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].date_label | default: "Published:" }}</strong> <time datetime="{{ post.date | default: "1900-01-01" | date_to_xmlschema }}">{{ post.date | default: "1900-01-01" | date: "%B %d, %Y" }}</time></p>
         {% endif %}
 
+    {% if post.collection == 'publications' and post.authors %}
+      <p>{{ post.authors | markdownify | remove: '<p>' | remove: '</p>' }}</p>
+      {% if post.badge %}<p><strong>{{ post.badge }}</strong></p>{% endif %}
+      {% if post.figure %}
+      <figure style="margin:1em 0;border:1px solid #d0d4da;border-radius:6px;overflow:hidden;background:#fff;text-align:center;">
+        <img src="{{ base_path }}/images/pubs/{{ post.figure }}" alt="{{ post.figure_alt }}" loading="lazy" style="max-width:100%;height:auto;display:inline-block;">
+        <figcaption style="text-align:left;font-size:.8em;line-height:1.5;padding:.6em .9em;background:#f1f3f5;border-top:1px solid #d0d4da;color:#2b3340;">{{ post.figure_caption }}</figcaption>
+      </figure>
+      {% endif %}
+      {% if post.excerpt %}
+      <details><summary>Abstract</summary><p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify | remove: '<p>' | remove: '</p>' }}</p></details>
+      {% endif %}
+      {% if post.tags_note %}<p><em>{{ post.tags_note }}</em></p>{% endif %}
+      {% if post.links %}
+      <p>{% for l in post.links %}<a href="{{ l.url }}">{{ l.label }}</a>{% unless forloop.last %} | {% endunless %}{% endfor %}</p>
+      {% endif %}
+    {% else %}
     {% if post.excerpt and site.read_more != 'enabled' %}
     <p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</p>
     {% elsif post.excerpt and site.read_more == 'enabled' %}
@@ -78,6 +99,7 @@
       <p><a href="{{ post.slidesurl }}">Download Slides</a></p>
     {% elsif post.bibtexurl %}
       <p><a href="{{ post.bibtexurl }}">Download Bibtex</a></p>
+    {% endif %}
     {% endif %}
 
   </article>
